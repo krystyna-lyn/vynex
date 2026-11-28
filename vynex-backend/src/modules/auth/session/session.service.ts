@@ -1,4 +1,47 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { PrismaService } from '../../../core/prisma/prisma.service.js';
+import { LoginInput } from './inputs/login.input.js';
+import { verify } from 'argon2';
+import type { Request } from 'express';
 
 @Injectable()
-export class SessionService {}
+export class SessionService {
+    public constructor(private readonly prismaService: PrismaService) { }
+
+    public async login(req: Request, input: LoginInput) {
+        const { login, password } = input;
+
+        const user = await this.prismaService.user.findFirst({
+            where: {
+                OR: [
+                    { username: { equals: login } },
+                    { email: { equals: login } }
+                ]
+            },
+        });
+        if (!user) {
+            throw new UnauthorizedException('Invalid credentials');
+        }
+
+        const isValidPassword = await verify(user.password, password);
+
+        if (!isValidPassword) {
+            throw new UnauthorizedException('Invalid credentials');
+        }
+
+        return new Promise((resolve, reject) => {
+            req.session.createdAt = new Date();
+            req.session.userId = user.id;
+
+            req.session.save((err) => {
+                if (err) {
+                    return reject(new InternalServerErrorException('Failed to save session'));
+                }
+                resolve({ user });
+            });
+
+        });
+    }
+
+    public async logout() { }
+}
