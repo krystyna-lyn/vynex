@@ -15,6 +15,7 @@ scalar DateTime
 
 type Mutation {
   createUser(data: CreateUserInput!): UserModel!
+  login: UserModel!
 }
 
 type Query {
