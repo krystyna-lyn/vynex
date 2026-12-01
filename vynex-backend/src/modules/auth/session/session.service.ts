@@ -1,6 +1,7 @@
 import { Injectable, InternalServerErrorException, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
 import { LoginInput } from './inputs/login.input.js';
+import { ConfigService } from '@nestjs/config';
 import { verify } from 'argon2';
 import type { Request } from 'express';
 
@@ -43,5 +44,17 @@ export class SessionService {
         });
     }
 
-    public async logout() { }
+    public async logout(req: Request) {
+        return new Promise((resolve, reject) => {
+            req.session.destroy((err) => {
+                if (err) {
+                    return reject(new InternalServerErrorException('Failed to destroy session'));
+                }
+                req.res.clearCookie(
+                    this.ConfigService.getOrThrow<string>('SESSION_NAME'),
+                );
+                resolve(true);
+            });
+        });
+    }
 }
