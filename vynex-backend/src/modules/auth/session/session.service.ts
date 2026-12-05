@@ -1,13 +1,16 @@
-import { Injectable, InternalServerErrorException, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { Injectable, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
 import { LoginInput } from './inputs/login.input.js';
-import { ConfigService } from '@nestjs/config';
 import { verify } from 'argon2';
 import type { Request } from 'express';
 
 @Injectable()
 export class SessionService {
-    public constructor(private readonly prismaService: PrismaService) { }
+    public constructor(
+        private readonly prismaService: PrismaService,
+        private readonly configService: ConfigService,
+    ) { }
 
     public async login(req: Request, input: LoginInput) {
         const { login, password } = input;
@@ -50,8 +53,8 @@ export class SessionService {
                 if (err) {
                     return reject(new InternalServerErrorException('Failed to destroy session'));
                 }
-                req.res.clearCookie(
-                    this.ConfigService.getOrThrow<string>('SESSION_NAME'),
+                req.res?.clearCookie(
+                    this.configService.getOrThrow<string>('SESSION_NAME'),
                 );
                 resolve(true);
             });
