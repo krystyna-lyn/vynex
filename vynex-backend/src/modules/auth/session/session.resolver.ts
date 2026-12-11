@@ -6,7 +6,7 @@ import { LoginInput } from './inputs/login.input.js';
 
 @Resolver('Session')
 export class SessionResolver {
-  constructor(private readonly sessionService: SessionService) { }
+  public constructor(private readonly sessionService: SessionService) { }
 
   @Mutation(() => UserModel, { name: 'login' })
   public async login(
@@ -14,5 +14,13 @@ export class SessionResolver {
     @Args('data') input: LoginInput
   ) {
     return this.sessionService.login(req, input)
+  }
+
+  @Mutation(() => Boolean, { name: 'logout' })
+  public async logout(
+    @Context() { req }: GqlContext & { req: Parameters<SessionService['logout']>[0] },
+
+  ) {
+    return this.sessionService.logout(req)
   }
 }

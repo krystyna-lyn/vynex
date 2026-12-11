@@ -21,6 +21,7 @@ input LoginInput {
 type Mutation {
   createUser(data: CreateUserInput!): UserModel!
   login(data: LoginInput!): UserModel!
+  logout: Boolean!
 }
 
 type Query {
