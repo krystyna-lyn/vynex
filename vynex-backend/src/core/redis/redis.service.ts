@@ -12,5 +12,17 @@ export class RedisService extends Redis {
             host: configService.getOrThrow<string>('REDIS_HOST'),
             port: configService.getOrThrow<number>('REDIS_PORT'),
         });
+
+        this.on('connect', () => {
+            console.log('Redis: connecting...');
+        });
+
+        this.on('ready', () => {
+            console.log('Redis: ready');
+        });
+
+        this.on('error', (error) => {
+            console.error('Redis connection error:', error.message);
+        });
     }
 }
