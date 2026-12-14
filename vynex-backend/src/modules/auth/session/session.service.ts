@@ -2,8 +2,8 @@ import { Injectable, InternalServerErrorException, UnauthorizedException } from 
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../../core/prisma/prisma.service.js';
 import { LoginInput } from './inputs/login.input.js';
-import { verify } from 'argon2';
 import type { Request } from 'express';
+import { verify } from 'argon2';
 
 @Injectable()
 export class SessionService {
@@ -23,6 +23,7 @@ export class SessionService {
                 ]
             },
         });
+
         if (!user) {
             throw new UnauthorizedException('Invalid credentials');
         }
@@ -41,7 +42,7 @@ export class SessionService {
                 if (err) {
                     return reject(new InternalServerErrorException('Failed to save session'));
                 }
-                resolve({ user });
+                resolve(user);
             });
 
         });
