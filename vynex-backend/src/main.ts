@@ -15,6 +15,8 @@ async function bootstrap() {
   const config = app.get(ConfigService);
   const redis = app.get(RedisService);
 
+  await redis.connect();
+
   app.use(cookieParser(config.getOrThrow<string>('COOKIE_SECRET')));
 
   app.useGlobalPipes(
@@ -36,7 +38,7 @@ async function bootstrap() {
       sameSite: 'lax',
     },
     store: new RedisStore({
-      client: redis,
+      client: redis.client,
       prefix: config.getOrThrow<string>('SESSION_FOLDER'),
     }),
   }));
