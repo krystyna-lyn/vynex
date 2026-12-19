@@ -13,6 +13,7 @@ export const Authorized = createParamDecorator(
             user = context.getContext().req.user;
         }
 
-        return user ? [data] : user;
+
+        return user ? (data ? user[data] : user) : undefined;
     }
 ) 
