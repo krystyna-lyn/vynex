@@ -6,6 +6,7 @@ import type { Request } from 'express';
 import { verify } from 'argon2';
 
 @Injectable()
+
 export class SessionService {
     public constructor(
         private readonly prismaService: PrismaService,

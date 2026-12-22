@@ -12,6 +12,7 @@ export const Authorized = createParamDecorator(
             const context = GqlExecutionContext.create(ctx);
             user = context.getContext().req.user;
         }
+        Authorized()
 
 
         return user ? (data ? user[data] : user) : undefined;
