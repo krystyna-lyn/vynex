@@ -8,14 +8,17 @@ export function getSessionMetadata(
     req: Request,
     userAgent: string,
 ): SessionMetadata {
+    const getHeaderIp = (value: string | string[] | undefined): string | undefined => {
+        const header = Array.isArray(value) ? value[0] : value;
+        return header?.split(',')[0]?.trim() || undefined;
+    };
+
     const ip = IS_DEV_ENV
         ? '173.166.164.121'
-        : Array.isArray(req.headers['cf-connecting-ip'])
-            ? req.headers['cf-connecting-ip'][0]
-            : req.headers['cf-connecting-ip'] ||
-            (typeof req.headers['x-forwarded-for'] === 'string'
-                ? req.headers['x-forwarded-for'].split(',')[0]
-                : req.ip)
+        : getHeaderIp(req.headers['cf-connecting-ip']) ??
+        getHeaderIp(req.headers['x-forwarded-for']) ??
+        req.ip ??
+        '';
 
     const location = lookup(ip);
     const device = new DeviceDetector().parse(userAgent);
