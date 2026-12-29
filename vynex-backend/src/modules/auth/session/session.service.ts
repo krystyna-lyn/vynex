@@ -4,6 +4,7 @@ import { PrismaService } from '../../../core/prisma/prisma.service.js';
 import { LoginInput } from './inputs/login.input.js';
 import type { Request } from 'express';
 import { verify } from 'argon2';
+import { getSessionMetadata } from '../../../shared/utils/session-metadata.util.js';
 
 @Injectable()
 
@@ -35,9 +36,13 @@ export class SessionService {
             throw new UnauthorizedException('Invalid credentials');
         }
 
+        const userAgent = req.headers['user-agent'] || '';
+        const metadata = getSessionMetadata(req, userAgent);
+
         return new Promise((resolve, reject) => {
             req.session.createdAt = new Date();
             req.session.userId = user.id;
+            req.session.metadata = metadata;
 
             req.session.save((err) => {
                 if (err) {

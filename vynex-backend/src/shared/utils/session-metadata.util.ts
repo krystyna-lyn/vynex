@@ -1,8 +1,11 @@
 import type { Request } from 'express';
 import type { SessionMetadata } from "../types/session.metatypes.js";
+import * as countries from 'i18n-iso-countries';
 import { lookup } from 'geoip-lite';
 import DeviceDetector = require('device-detector-js');
 import { IS_DEV_ENV } from "./is-dev.util.js";
+
+countries.registerLocale(require("i18n-iso-countries/langs/en.json"));
 
 export function getSessionMetadata(
     req: Request,
@@ -25,7 +28,7 @@ export function getSessionMetadata(
 
     return {
         location: {
-            country: location?.country || 'Unknown',
+            country: location?.country ? countries.getName(location.country, 'en') || 'Unknown' : 'Unknown',
             city: location?.city || 'Unknown',
             longitude: location?.ll?.[1] || 0,
             latitude: location?.ll?.[0] || 0,
