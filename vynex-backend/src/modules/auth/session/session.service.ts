@@ -14,7 +14,7 @@ export class SessionService {
         private readonly configService: ConfigService,
     ) { }
 
-    public async login(req: Request, input: LoginInput) {
+    public async login(req: Request, input: LoginInput, userAgent: string) {
         const { login, password } = input;
 
         const user = await this.prismaService.user.findFirst({
@@ -36,7 +36,6 @@ export class SessionService {
             throw new UnauthorizedException('Invalid credentials');
         }
 
-        const userAgent = req.headers['user-agent'] || '';
         const metadata = getSessionMetadata(req, userAgent);
 
         return new Promise((resolve, reject) => {
